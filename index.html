@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابعة محلي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="محلي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F4EF">
+<meta name="referrer" content="no-referrer">
+<style>
+@font-face { font-family: 'Cairo'; font-weight: 200 1000; font-display: swap; src: url('cairo-arabic-var.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E; }
+@font-face { font-family: 'Cairo'; font-weight: 200 1000; font-display: swap; src: url('cairo-latin-var.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+:root { --br: #7A1414; --brs: #F6E7E4; --ink: #2A1A17; --mu: #6B5A55; --ln: #E7DFD6; --sf: #fff; --bg: #F6F4EF; --ok: #1E7A46; --wa: #A15C07; --bad: #B42318; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--ink); font-family: 'Cairo', Tahoma, sans-serif; }
+body { padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px); min-height: 100vh; }
+button { font: inherit; cursor: pointer; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+header { position: sticky; top: 0; z-index: 5; background: rgba(246,244,239,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ln); }
+.hd { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: #fff url('icons/icon-180.png') center/86% no-repeat; border: 1px solid var(--ln); flex: none; }
+.hd h1 { font-size: 18px; font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ibtn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--ln); background: var(--sf); display: flex; align-items: center; justify-content: center; color: var(--ink); flex: none; }
+.ibtn svg { width: 20px; height: 20px; }
+.fresh { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--mu); padding: 10px 0 4px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; }
+.dot.wa { background: #D99A1E; } .dot.bad { background: var(--bad); }
+.seg { display: flex; background: var(--sf); border: 1px solid var(--ln); border-radius: 12px; padding: 4px; margin: 10px 0 14px; }
+.seg button { flex: 1; min-height: 42px; border: 0; background: transparent; border-radius: 9px; font-weight: 800; font-size: 15px; color: var(--mu); }
+.seg button.on { background: var(--br); color: #fff; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { background: var(--sf); border: 1px solid var(--ln); border-radius: 16px; padding: 14px; }
+.kpi span { display: block; font-size: 13px; font-weight: 700; color: var(--mu); }
+.kpi b { display: block; font-size: 22px; font-weight: 900; margin-top: 2px; direction: ltr; text-align: right; unicode-bidi: plaintext; }
+.kpi small { font-size: 12px; color: var(--mu); }
+.kpi.big { grid-column: span 2; }
+.kpi.big b { font-size: 30px; }
+.pos { color: var(--ok); } .neg { color: var(--bad); }
+.card { background: var(--sf); border: 1px solid var(--ln); border-radius: 18px; padding: 16px; margin-top: 14px; }
+.card h2 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card h2 svg { width: 18px; height: 18px; color: var(--br); }
+.card h2 .cnt { margin-inline-start: auto; font-size: 12px; background: var(--brs); color: var(--br); border-radius: 999px; padding: 1px 10px; }
+.li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--ln); font-size: 14px; }
+.li:first-of-type { border-top: 0; }
+.li b { font-weight: 800; white-space: nowrap; }
+.li .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li small { color: var(--mu); display: block; font-size: 12px; }
+.empty { color: var(--mu); font-size: 14px; padding: 6px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { font-size: 13px; font-weight: 700; background: var(--bg); border: 1px solid var(--ln); border-radius: 999px; padding: 4px 12px; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-top: 10px; }
+.bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bar i { display: block; width: 100%; border-radius: 8px 8px 4px 4px; background: var(--br); opacity: .85; min-height: 3px; }
+.bar.today i { opacity: 1; background: #A11C1C; }
+.bar span { font-size: 11px; color: var(--mu); font-weight: 700; }
+.gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.box { background: var(--sf); border: 1px solid var(--ln); border-radius: 22px; padding: 26px 22px; max-width: 420px; width: 100%; text-align: center; }
+.box .logo { width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 14px; }
+.box h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+.box p { color: var(--mu); font-size: 15px; line-height: 1.8; }
+.btn { min-height: 48px; border-radius: 14px; border: 1px solid var(--ln); background: var(--sf); font-weight: 800; font-size: 15px; padding: 0 18px; color: var(--ink); }
+.btn.pri { background: var(--br); border-color: var(--br); color: #fff; }
+.btn.full { width: 100%; margin-top: 12px; }
+.pin { display: flex; gap: 10px; justify-content: center; margin: 18px 0 6px; direction: ltr; }
+.pin i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--br); }
+.pin i.f { background: var(--br); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; direction: ltr; }
+.pad button { min-height: 58px; border-radius: 16px; border: 1px solid var(--ln); background: var(--bg); font-size: 22px; font-weight: 800; color: var(--ink); }
+.err { color: var(--bad); font-weight: 700; font-size: 14px; min-height: 22px; margin-top: 8px; }
+.tip { background: #FFF7E6; border: 1px solid #F1D9A6; color: #5A4300; border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.8; margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; }
+.tip button { margin-inline-start: auto; border: 0; background: transparent; color: #5A4300; font-weight: 800; }
+.sheet { position: fixed; inset: 0; background: rgba(20,8,8,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
+.sheet .in { background: var(--sf); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); }
+.sheet h3 { font-size: 17px; font-weight: 900; margin-bottom: 8px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--ln); }
+.row:first-of-type { border-top: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row small { display: block; color: var(--mu); font-size: 12px; }
+.hidden { display: none !important; }
+.spin { animation: sp 1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="nacl-fast.min.js"></script>
+<script>
+'use strict';
+const ICON = {
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'
+};
+const KEY = 'alkhal_remote_v1';
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => `${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} د.ل`;
+const unb64 = (s) => { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const unb64u = (s) => unb64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4));
+const hex = (u8) => [...u8].map((x) => x.toString(16).padStart(2, '0')).join('');
+const standalone = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+let db = load(); db.shops = db.shops || [];
+let period = 'd', unlocked = !db.pin, data = null, fetchedAt = 0, loading = false, error = '', hiddenAt = 0;
+
+// ---------- الربط: كل ما يلزم بعد علامة # (لا يصل لأي خادم) ----------
+function takeLink() {
+  const m = location.hash.match(/[#&]l=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  try {
+    const o = JSON.parse(new TextDecoder().decode(unb64u(m[1])));
+    if (!o.d || !o.k || !o.p || !o.a) return;
+    if (unb64(o.k).length !== 32) return;
+    const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+    const shop = { d: String(o.d), k: String(o.k), p: String(o.p), a: String(o.a), s: String(o.s || ''), b: local && o.b ? String(o.b) : '', name: '' };
+    const i = db.shops.findIndex((x) => x.d === shop.d || (shop.s && x.s === shop.s));
+    if (i >= 0) { shop.name = db.shops[i].name; db.shops[i] = shop; db.cur = i; } else { db.shops.push(shop); db.cur = db.shops.length - 1; }
+    save();
+  } catch (e) {}
+  // نُبقي الرابط في الآيفون حتى "إضافة للشاشة الرئيسية" تأخذه؛ بعد التثبيت نزيله
+  if (standalone()) try { history.replaceState(null, '', location.pathname); } catch (e) {}
+}
+const shop = () => db.shops[db.cur] || db.shops[0] || null;
+
+async function fetchData(force) {
+  const s = shop(); if (!s || loading) return;
+  if (!force && Date.now() - fetchedAt < 20000) return;
+  loading = true; render();
+  try {
+    const baseUrl = s.b || 'https://firestore.googleapis.com';
+    const r = await fetch(`${baseUrl}/v1/projects/${encodeURIComponent(s.p)}/databases/(default)/documents/shops/${encodeURIComponent(s.d)}?key=${encodeURIComponent(s.a)}`, { cache: 'no-store' });
+    if (r.status === 404 || r.status === 403) { error = 'لا توجد بيانات — ربما أُلغي ربط هذا الهاتف من كمبيوتر المحل. امسح الرمز الجديد.'; data = null; }
+    else if (!r.ok) throw new Error('net');
+    else {
+      const j = await r.json(); const f = j.fields || {};
+      const env = { n: f.n && f.n.stringValue, c: f.c && f.c.stringValue };
+      const out = openEnv(env, s);
+      if (!out) { error = 'تعذّر فك البيانات — امسح رمز الربط من جديد.'; data = null; }
+      else { data = out; error = ''; s.name = out.shop; s.cache = env; save(); }
+    }
+    fetchedAt = Date.now();
+  } catch (e) {
+    error = 'لا يوجد اتصال بالإنترنت — تُعرض آخر بيانات محفوظة';
+    if (!data && s.cache) data = openEnv(s.cache, s);
+  } finally { loading = false; render(); }
+}
+function openEnv(env, s) {
+  try {
+    const m = nacl.secretbox.open(unb64(env.c), unb64(env.n), unb64(s.k));
+    return m ? JSON.parse(new TextDecoder().decode(m)) : null;
+  } catch (e) { return null; }
+}
+
+// ---------- القفل برمز ----------
+const pinHash = (p, salt) => hex(nacl.hash(new TextEncoder().encode(`${salt}:${p}:alkhal`)));
+let pinBuf = '', pinMode = '', pinFirst = '', pinMsg = '';
+function pinScreen(title, sub) {
+  return `<div class="gate"><div class="box"><div class="logo"></div><h2>${title}</h2><p>${sub}</p>
+    <div class="pin">${[0, 1, 2, 3].map((i) => `<i class="${i < pinBuf.length ? 'f' : ''}"></i>`).join('')}</div><div class="err">${esc(pinMsg)}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button data-pin="${n}">${n}</button>`).join('')}<button data-pin="x">⌫</button><button data-pin="0">0</button><button data-pin="c" style="font-size:15px">${pinMode === 'unlock' ? '' : 'إلغاء'}</button></div></div></div>`;
+}
+function onPin(k) {
+  if (k === 'x') pinBuf = pinBuf.slice(0, -1);
+  else if (k === 'c') { if (pinMode !== 'unlock') { pinMode = ''; pinBuf = ''; pinFirst = ''; pinMsg = ''; } }
+  else if (pinBuf.length < 4) pinBuf += k;
+  if (pinBuf.length === 4) {
+    if (pinMode === 'unlock') {
+      if (pinHash(pinBuf, db.salt) === db.pin) { unlocked = true; pinMode = ''; pinMsg = ''; fetchData(true); }
+      else { pinMsg = 'رمز غير صحيح'; }
+    } else if (pinMode === 'set1') { pinFirst = pinBuf; pinMode = 'set2'; pinMsg = ''; }
+    else if (pinMode === 'set2') {
+      if (pinBuf === pinFirst) { db.salt = hex(nacl.randomBytes(16)); db.pin = pinHash(pinBuf, db.salt); save(); pinMode = ''; pinMsg = ''; }
+      else { pinMode = 'set1'; pinMsg = 'الرمزان غير متطابقين، أعد المحاولة'; }
+    }
+    pinBuf = '';
+  }
+  render();
+}
+
+// ---------- الواجهة ----------
+function ago(iso) {
+  const t = Date.parse(iso || ''); if (!t) return { txt: '', cls: 'bad' };
+  const m = Math.round((Date.now() - t) / 60000);
+  const txt = m < 1 ? 'الآن' : m < 60 ? `منذ ${m} دقيقة` : m < 1440 ? `منذ ${Math.round(m / 60)} ساعة` : `منذ ${Math.round(m / 1440)} يوم`;
+  return { txt, cls: m <= 15 ? '' : m <= 90 ? 'wa' : 'bad' };
+}
+const DAYN = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+function dash() {
+  const s = shop(), d = data;
+  const a = d ? ago(d.at) : { txt: '', cls: 'bad' };
+  const p = d ? d[period] : null;
+  const mx = d ? Math.max(1, ...d.days.map((x) => x.s)) : 1;
+  const tip = !standalone() && !db.tipOff ? `<div class="tip"><span>${/iPhone|iPad/.test(navigator.userAgent) ? 'لتفتحها كتطبيق: زر المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية».' : 'لتفتحها كتطبيق: قائمة Chrome ⋮ ← «إضافة إلى الشاشة الرئيسية».'}</span><button data-act="tipoff">حسناً</button></div>` : '';
+  return `<header><div class="wrap hd"><div class="logo"></div><h1>${esc((d && d.shop) || s.name || 'محلي')}</h1>
+    <button class="ibtn" data-act="refresh" aria-label="تحديث">${loading ? ICON.refresh.replace('<svg', '<svg class="spin"') : ICON.refresh}</button>
+    <button class="ibtn" data-act="menu" aria-label="القائمة">${ICON.menu}</button></div></header>
+  <main class="wrap">
+    ${tip}
+    <div class="fresh"><span class="dot ${a.cls}"></span>${d ? `آخر تحديث من المحل ${esc(a.txt)}` : (loading ? 'جارٍ التحميل…' : '')}</div>
+    ${error ? `<div class="tip" style="background:#FBEDEB;border-color:#F3C3BC;color:#8A1F17">${esc(error)}</div>` : ''}
+    ${!d ? (loading ? '' : '<div class="card"><p class="empty">لا توجد بيانات بعد. تأكد أن المتابعة مفعّلة على كمبيوتر المحل وأن فيه إنترنت.</p></div>') : `
+    <div class="seg" role="tablist"><button class="${period === 'd' ? 'on' : ''}" data-p="d">اليوم</button><button class="${period === 'm' ? 'on' : ''}" data-p="m">هذا الشهر</button></div>
+    <div class="kpis">
+      <div class="kpi big"><span>المبيعات</span><b>${money(p.sales)}</b><small>${p.count} فاتورة</small></div>
+      <div class="kpi"><span>مجمل الربح</span><b class="${p.gross >= 0 ? 'pos' : 'neg'}">${money(p.gross)}</b></div>
+      <div class="kpi"><span>المصروفات</span><b>${money(p.expenses)}</b></div>
+      <div class="kpi big"><span>صافي الربح</span><b class="${p.net >= 0 ? 'pos' : 'neg'}">${money(p.net)}</b><small>المبيعات ناقص تكلفة البضاعة والمصروفات</small></div>
+    </div>
+    ${Object.keys(p.byMethod || {}).length ? `<div class="chips">${Object.entries(p.byMethod).map(([k, v]) => `<span class="chip">${esc(k)}: ${money(v)}</span>`).join('')}</div>` : ''}
+    <div class="card"><h2>${ICON.chart}آخر 7 أيام</h2><div class="bars">${d.days.map((x, i) => { const dt = new Date(x.d + 'T12:00:00'); return `<div class="bar ${i === 6 ? 'today' : ''}" title="${money(x.s)}"><i style="height:${Math.max(2, (x.s / mx) * 110)}px"></i><span>${i === 6 ? 'اليوم' : DAYN[dt.getDay()]}</span></div>`; }).join('')}</div></div>
+    <div class="card"><h2>${ICON.wallet}الخزائن</h2>${d.treasuries.map((t) => `<div class="li"><span class="n">${esc(t.n)}</span><b>${money(t.b)}</b></div>`).join('') || '<p class="empty">—</p>'}</div>
+    <div class="card"><h2>${ICON.user}الديون على الزبائن <span class="cnt">${d.debt.count}</span></h2><div class="li"><span class="n">الإجمالي</span><b class="neg">${money(d.debt.total)}</b></div>${d.debt.top.map((x) => `<div class="li"><span class="n">${esc(x.n)}</span><b>${money(x.v)}</b></div>`).join('')}${!d.names && d.debt.count ? '<p class="empty" style="font-size:12px">الأسماء مخفية — يمكن إظهارها من إعدادات المنظومة في المحل</p>' : ''}</div>
+    <div class="card"><h2>${ICON.box}قارب على النفاد <span class="cnt">${d.low.length}</span></h2>${d.low.map((x) => `<div class="li"><span class="n">${esc(x.n)}</span><b class="${x.st <= 0 ? 'neg' : ''}">${x.st <= 0 ? 'نفد' : `${x.st}${x.u ? ' ' + esc(x.u) : ''}`}</b></div>`).join('') || '<p class="empty">لا نواقص ✓</p>'}${d.expiring ? `<p class="empty" style="color:var(--wa);font-weight:700">${d.expiring} صنف قارب على انتهاء الصلاحية</p>` : ''}</div>
+    <div class="card"><h2>${ICON.star}الأكثر مبيعاً هذا الشهر</h2>${d.top.map((x) => `<div class="li"><span class="n">${esc(x.n)}<small>${x.q}${x.u ? ' ' + esc(x.u) : ''}</small></span><b>${money(x.s)}</b></div>`).join('') || '<p class="empty">لا مبيعات بعد</p>'}</div>
+    <div class="card"><h2>${ICON.clock}ورديات اليوم</h2>${d.shifts.map((x) => `<div class="li"><span class="n">${esc(x.u || 'وردية')}<small>${esc(x.t)}</small></span><span><b>${money(x.s)}</b><small class="${Math.abs(x.v) > 0.009 ? (x.v < 0 ? 'neg' : 'pos') : ''}" style="text-align:left">فرق ${money(x.v)}</small></span></div>`).join('') || '<p class="empty">لم تُغلق ورديات اليوم بعد</p>'}</div>
+    <div class="card"><h2>${ICON.receipt}آخر الفواتير</h2>${d.recent.map((x) => `<div class="li"><span class="n">${esc(x.t)}<small>${esc(x.m)}${x.c ? ' — ' + esc(x.c) : ''}</small></span><b>${money(x.s)}</b></div>`).join('') || '<p class="empty">—</p>'}</div>
+    `}
+  </main>`;
+}
+function welcome() {
+  return `<div class="gate"><div class="box"><div class="logo"></div><h2>متابعة محلك من أي مكان</h2>
+    <p>من كمبيوتر المحل: <b>الإعدادات ← الشبكة والترخيص ← متابعة المحل من هاتفك</b>، ثم امسح الرمز بكاميرا هذا الهاتف.</p>
+    <p style="margin-top:10px;font-size:13px">البيانات تصل مشفّرة ولا يقرؤها أحد غير هذا الهاتف.</p></div></div>`;
+}
+function menu() {
+  return `<div class="sheet" data-act="close"><div class="in">
+    <h3>المحلات المربوطة</h3>
+    ${db.shops.map((s, i) => `<div class="row"><div class="grow"><b>${esc(s.name || 'محل')}</b><small dir="ltr" style="text-align:right">${esc(s.s)}</small></div>${i === db.cur ? '<span class="chip">الحالي</span>' : `<button class="btn" data-shop="${i}">عرض</button>`}<button class="btn" data-unlink="${i}" style="color:var(--bad)">حذف</button></div>`).join('')}
+    <h3 style="margin-top:14px">الأمان</h3>
+    <div class="row"><div class="grow"><b>قفل التطبيق برمز</b><small>${db.pin ? 'مفعّل' : 'غير مفعّل'}</small></div>${db.pin ? '<button class="btn" data-act="pinoff">إلغاء</button>' : '<button class="btn pri" data-act="pinon">تفعيل</button>'}</div>
+    <p class="empty" style="font-size:12px;margin-top:8px">إذا ضاع هاتفك: من كمبيوتر المحل اضغط «إلغاء ربط كل الهواتف»، فيتوقف هذا الهاتف عن رؤية المحل فوراً.</p>
+    <button class="btn full" data-act="close">إغلاق</button></div></div>`;
+}
+let menuOpen = false;
+function render() {
+  const app = $('#app');
+  if (pinMode === 'set1' || pinMode === 'set2') { app.innerHTML = pinScreen(pinMode === 'set1' ? 'اختر رمزاً من 4 أرقام' : 'أعد كتابة الرمز', 'يُطلب عند فتح التطبيق'); return; }
+  if (!unlocked) { pinMode = 'unlock'; app.innerHTML = pinScreen('أدخل الرمز', 'متابعة محلك'); return; }
+  if (!shop()) { app.innerHTML = welcome(); return; }
+  app.innerHTML = dash() + (menuOpen ? menu() : '');
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-pin],[data-act],[data-p],[data-shop],[data-unlink]');
+  if (!t) return;
+  if (t.dataset.pin !== undefined) return onPin(t.dataset.pin);
+  if (t.dataset.p) { period = t.dataset.p; return render(); }
+  if (t.dataset.shop !== undefined) { db.cur = Number(t.dataset.shop); save(); data = null; menuOpen = false; render(); return fetchData(true); }
+  if (t.dataset.unlink !== undefined) {
+    if (!confirm('حذف هذا المحل من الهاتف؟')) return;
+    db.shops.splice(Number(t.dataset.unlink), 1); db.cur = 0; save(); data = null; menuOpen = false; render(); return fetchData(true);
+  }
+  const a = t.dataset.act;
+  if (a === 'refresh') fetchData(true);
+  else if (a === 'menu') { menuOpen = true; render(); }
+  else if (a === 'close' && (e.target === t || t.tagName === 'BUTTON')) { menuOpen = false; render(); }
+  else if (a === 'tipoff') { db.tipOff = true; save(); render(); }
+  else if (a === 'pinon') { menuOpen = false; pinMode = 'set1'; pinBuf = ''; render(); }
+  else if (a === 'pinoff') { delete db.pin; delete db.salt; save(); render(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (db.pin && Date.now() - hiddenAt > 2 * 60 * 1000) { unlocked = false; pinBuf = ''; render(); return; }
+  fetchData(false);
+});
+setInterval(() => { if (!document.hidden && unlocked) fetchData(true); }, 60000);
+setInterval(() => { if (!document.hidden && data) { const f = document.querySelector('.fresh'); if (f && !loading) render(); } }, 30000);
+takeLink();
+if (db.cur === undefined) db.cur = 0;
+render();
+if (unlocked) fetchData(true);
+</script>
+</body>
+</html>
